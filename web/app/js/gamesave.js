@@ -5,7 +5,10 @@
 // bytes at 0x1800 + 0x7200 n (0xb6710 / 0xb67a0): 0-99 the save list's slots, 100-138 the automatic saves, newest first, 139 the quick save.
 //
 // The system data, as 0x4ec60 writes it and 0x4ea30 reads it back:
-//   +0       0x3ed, then 1 (+2): there is system data
+//   +0       0x3ed or 0, then 1 (+2): there is system data. The 1 is what the game goes by when it starts (0xb5e8c copies the 0x1740 bytes and
+//            tests +2 alone; 0x52900 sets it). The first word is an older build's stamp: this build never writes it (0xb67a0 would, 0x3ed, but
+//            every caller passes it no flag) and only carries what the file had, so a save begun on this build has 0 there and one begun on the
+//            older build 0x3ed. Both are the game's own files; a save file with nothing in it has 0 at +2.
 //   +4       the config, 0x68 bytes (0x2dd20 takes it; CONFIG below)
 //   +0x6c    the global variables G0-G499, 16 bits each. The flowchart is in them, a bit a scene (0x926b0 / 0x922c0 / 0x92300): started from G110,
 //            completed from G300, a chart line (564-1267) revealed from G400. G005's bits 0 and 1 are the two opening movies (0x92400).
@@ -85,8 +88,10 @@ const bitsOf = (words, [first, base, count]) => {
   return out;
 };
 
+// Has this system data anything in it? The game's own test (+2), whatever the first word is.
+const hasSystem = (b) => b.length >= GAME.system && u16(b, 2) !== 0;
 export function isGameSave(bytes) {
-  return bytes instanceof Uint8Array && bytes.length === GAME.size && u16(bytes, 0) === GAME.hasSystem;
+  return bytes instanceof Uint8Array && bytes.length === GAME.size && hasSystem(bytes);
 }
 
 // The system data of a save, as the port keeps each part.
@@ -112,14 +117,14 @@ export function readSystem(bytes) {
 }
 
 // System data from the port's state, over `base` (the system data last imported, or none). What the port keeps is written; the rest (the choices
-// taken, config fields with no setting, globals the port never touched) stays as the base has it. Progress is never taken away: a bit the base
-// has set and a read mark it has higher stay, as in the game's own merge (0x4ea30).
+// taken, config fields with no setting, globals the port never touched, the first word) stays as the base has it. Progress is never taken away: a
+// bit the base has set and a read mark it has higher stay, as in the game's own merge (0x4ea30). With no base the first word is 0x3ed, which the
+// game reads on either path (0xb6710 wants it not 0).
 //   state: { settings, volumes, globals, flow, seen, music, movies, readBlocks }, each as readSystem gives it
 export function writeSystem(state, base = null) {
   const G = GAME, sys = new Uint8Array(G.system);
-  if (base && base.length >= G.system && u16(base, 0) === G.hasSystem) sys.set(base.subarray(0, G.system));
-  else sys.set(DEFAULT_CONFIG, G.config);
-  put16(sys, 0, G.hasSystem); put16(sys, 2, 1);
+  if (base && hasSystem(base)) sys.set(base.subarray(0, G.system));
+  else { sys.set(DEFAULT_CONFIG, G.config); put16(sys, 0, G.hasSystem); put16(sys, 2, 1); }
   sys.set(portToConfig(state.settings, state.volumes, sys.slice(G.config, G.config + G.configSize)), G.config);
   const word = (n) => u16(sys, G.globals + 2 * n), setWord = (n, v) => put16(sys, G.globals + 2 * n, v & 0xffff);
   for (const [name, v] of Object.entries(state.globals || {})) {

@@ -2385,3 +2385,24 @@ and balloons the same, the three pages a row shorter the only change. The 46 pag
 (`webkit-snap`) and Chromium: the same rows in each but 6060 (07_00_ARC07_3_1_1), an ordinary paragraph whose row ends 0.8 px from the edge
 in Chromium and wraps a word sooner in WebKit, as it did with the old text. The game in Russian at 02_00_ARC02_6: the `[zap00]` line in the game's marks. The movie asked for at
 `/assets/ru/movie/phasetitle_14_01.mp4?v=2`, decoded and played in Chromium. Tests: 812, 809 pass, 3 skipped. No letter new to the face.
+
+## Import refused a save begun on the game's newer build ("empty or damaged"), 2026-11-28
+
+**Reported (Discord, 2026-11-27):** a player imported the `savedata000` of a game played in an emulator (Eden) and SAVE DATA said "That
+save file is empty or damaged; nothing was changed." The file is whole: 4,091,904 bytes, 138 used records, 435 scenes completed.
+**Before:** `gamesave.js` `isGameSave` wanted the file's first word to be 0x3ed. That word is not what says "there is system data": the
+game goes by the 1 at +2 (the boot path at 0xb5e8c copies the 0x1740 bytes from the save buffer and tests +2 alone; 0x52900 sets it).
+0x3ed is an older build's stamp. This build never writes it (0xb67a0 would, but 0x4ec60 and 0x52900 both pass it no flag) and only carries
+what the file had. So a save begun on the older build and continued on this one has 0x3ed (the 100% save from the Discord, whose records
+are part 0x3ed and part 0x3f2), and one begun on this build has 0: the reporter's, and the PC build's own
+(`data/tsuki/user/savedata000.before-100-percent.2026-11-08`). The port had only ever been given the first kind. `writeSystem` had the same
+test on the file an Export starts from, and wrote 0x3ed over the first word.
+**Changed:** `isGameSave` is the size and +2 not 0, whatever the first word. `writeSystem` takes a kept file by the same test and leaves
+its first word (and +2) as they are; with no kept file it writes 0x3ed and 1 as before (the game reads that on either path: 0xb6710, the
+reload's read, wants the first word not 0). `make_fullsave.py` checks +2 as well. No words changed: a file with nothing at +2 is still
+"empty or damaged".
+**Checked:** `savefile.test.mjs`: a first-word-0 file reads as its 0x3ed twin and comes out of Import then Export byte for byte; a file with
+0x3ed and nothing at +2 is refused; the PC build's own save reads (6 scenes completed) and is the same file written back. The reporter's
+file: 439 started, 435 completed, 574 lines, as `decode_save.py` reads it; exported over itself, `cmp` equal. On the SAVE DATA page in an
+isolated Chromium (new profile), picked through the page's own file input: "Loaded savedata000.", 399 / 495 scenes, 1016 / 1977 pictures,
+93 / 95 songs, no page errors.

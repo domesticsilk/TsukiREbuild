@@ -19,7 +19,7 @@ def main(argv):
     if len(argv) != 1:
         raise SystemExit(__doc__)
     save = Path(argv[0]).read_bytes()
-    if len(save) != SIZE or save[:2] != b"\xed\x03":
+    if len(save) != SIZE or save[2:4] == b"\0\0":   # (+2: there is system data; the first word is 0x3ed or 0, gamesave.js)
         raise SystemExit("not a savedata000 of this game")
     gamesave = (ROOT / "web/app/js/gamesave.js").read_text(encoding="utf-8")
     default = bytes(int(h, 16) for h in re.search(r'DEFAULT_CONFIG = Uint8Array\.from\("([0-9a-f ]+)"', gamesave).group(1).split())

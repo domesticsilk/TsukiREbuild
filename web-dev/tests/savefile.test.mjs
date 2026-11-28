@@ -179,6 +179,29 @@ test("Import: the file's settings and progress over the browser's own, which are
 test("anything that is not the game's save file is refused, with a line for the player", () => {
   for (const bad of [null, new Uint8Array(0), new Uint8Array(100), new Uint8Array(GAME.size + 1), "text"]) assert.throws(() => readSaves(bad), /not the game's save file/);
   assert.throws(() => readSaves(new Uint8Array(GAME.size)), /empty or damaged; nothing was changed/);
+  // the first word alone does not make it one: the game goes by +2 (gamesave.js)
+  const stamped = new Uint8Array(GAME.size); stamped[0] = 0xed; stamped[1] = 3;
+  assert.throws(() => readSaves(stamped), /empty or damaged; nothing was changed/);
+});
+
+// A save begun on the game's newer build (an emulator's, the PC build's own) has 0 for its first word, where one begun on the older build has
+// 0x3ed: the game reads both, going by the 1 at +2. (A player's file from an emulator was refused as "empty or damaged", 2026-11-27.)
+test("a save file whose first word is 0 is the game's own too: read as its 0x3ed twin, and exported with its first word as it was", () => {
+  const twin = new Uint8Array(GAME.size); twin.set(writeSystem(STATE));
+  twin[GAME.choices + 5] = 0x81; twin[GAME.newest] = 100; twin[GAME.config + 0x28] = 9;
+  const file = twin.slice(); file[0] = 0; file[1] = 0;
+  assert.deepEqual([twin[0] | (twin[1] << 8), twin[2]], [GAME.hasSystem, 1]);
+  assert.equal(isGameSave(file), true);
+  assert.deepEqual(readSaves(file), readSaves(twin));
+  // over itself: the first word stays 0 and what the port keeps no copy of stays too
+  const store = memory();
+  importSaves(readSaves(file), store);
+  const out = exportSaves(store, file);
+  assert.equal(Buffer.compare(Buffer.from(out), Buffer.from(file)), 0, "imported and exported again, byte for byte");
+  assert.deepEqual([out[0], out[1], out[2], out[GAME.choices + 5], out[GAME.newest], out[GAME.config + 0x28]], [0, 0, 1, 0x81, 100, 9]);
+  // with no file to start from the first word is 0x3ed, which the game reads on either path
+  const bare = exportSaves(store, null);
+  assert.deepEqual([bare[0] | (bare[1] << 8), bare[2]], [GAME.hasSystem, 1]);
 });
 
 test("a browser that will not store the file keeps what it had, and nothing is put aside", () => {
@@ -375,4 +398,17 @@ test("a real save of the original game: its progress as decode_save.py reads it,
   const bare = exportSaves(store, null), differ = [];
   for (let i = 0; i < GAME.system; i++) if (bare[i] !== file[i]) differ.push(i);
   assert.ok(differ.every((o) => o === 0x16 || o === 0x17 || o === GAME.newest || (o >= GAME.choices && o < GAME.choices + GAME.choiceBytes)), differ.map((o) => o.toString(16)).join(" "));
+});
+
+// The PC build's own save, begun on it (first word 0; six scenes completed): read, and written back.
+const OWN_BUILD = new URL("../../data/tsuki/user/savedata000.before-100-percent.2026-11-08", import.meta.url);
+test("a real save begun on the newer build (first word 0): read, and written over itself it is the same file", { skip: !existsSync(OWN_BUILD) }, () => {
+  const file = new Uint8Array(readFileSync(OWN_BUILD));
+  assert.deepEqual([file[0], file[1], file[2]], [0, 0, 1]);
+  const sys = readSaves(file);
+  assert.equal(sys.flow.completed.length, 6);
+  assert.ok(sys.seen.length > 0 && sys.readBlocks.some((v) => v > 0));
+  const store = memory();
+  importSaves(sys, store);
+  assert.equal(Buffer.compare(Buffer.from(exportSaves(store, file)), Buffer.from(file)), 0, "imported and exported again, byte for byte");
 });
