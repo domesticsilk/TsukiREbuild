@@ -54,13 +54,14 @@ export const TOUCH = {
   // The names under the control panel's plates, by the quick bar's ids.
   names: { prevScene: "Previous scene", rewind: "Previous message", auto: "Auto mode", skip: "Skip read text", nextScene: "Next scene", quickSave: "Quick save",
     quickLoad: "Quick load", voice: "Replay voice", log: "Log", hide: "Hide text", save: "Save", load: "Load", config: "Config", fullscreen: "Full screen", menu: "System menu" },
-  // The opening page's five plates (home.js): the panel's, at its size, three in a first row (ABOUT, GITHUB, DOWNLOAD) and two in a second
-  // (SAVE DATA, PLAY ONLINE; the user, 2026-11-12), `pitch` apart, rows `rowPitch` apart, each row centred on the stage `w` wide. The reading
+  // The opening page's six plates (home.js): the panel's, at its size, three in a first row (ABOUT, DOWNLOAD, SAVE DATA) and three in a second
+  // (LANGUAGE, EXTRAS, PLAY ONLINE; two rows: the user, 2026-11-12), `pitch` apart, rows `rowPitch` apart, each row centred on the stage `w` wide. The reading
   // column starts under the strip, `height` high.
   home: { w: 1920, cols: 3, pitch: 465, y: 28, rowPitch: 116, height: 266 },
-  // ... and where there are few enough for one row, the Android and desktop apps' four (home.js tabsFor; the user, 2026-11-13: "put all 4 tabs
-  // at the top in a row theres space there"): one row of them, in a strip that much lower, and the reading column longer.
-  homeRow: { w: 1920, cols: 4, pitch: 465, y: 28, rowPitch: 116, height: 150 },
+  // ... and where there are few enough for one row, the Android and desktop apps' five (home.js tabsFor; the user, 2026-11-13: "put all 4 tabs
+  // at the top in a row theres space there", and 2026-12-01 with EXTRAS: "5 will fit fine in a row"): one row of them, as far apart as the
+  // control panel's five (bar.pitch), in a strip that much lower, and the reading column longer.
+  homeRow: { w: 1920, cols: 5, pitch: 372, y: 28, rowPitch: 116, height: 150 },
   // ... and held upright (the stage `w` wide and as tall as the window, touch.place): the same two rows, closer together, in a strip
   // `height` high; the reading column `inset` from the sides.
   homeUpright: { w: 1080, cols: 3, pitch: 340, y: 28, rowPitch: 116, height: 262, inset: 40 },

@@ -40,7 +40,7 @@ function pageStrings() {
   add(H.EN_LINE.head); add(H.EN_LINE.note);
   block(["rows", H.LANG_ROWS]);
   for (const v of Object.values(H.LANG_NOW)) add(v);
-  for (const p of [...H.SAVE_PLATES, H.FULL_PLATE, H.CIEL_PLATE, H.UPDATE_PLATE]) add(p.plate);
+  for (const p of [...H.SAVE_PLATES, H.FULL_PLATE, H.CIEL_PLATE, H.UPDATE_PLATE, ...H.EXTRA_PLATES]) add(p.plate);
   for (const v of Object.values(U.LANG_NAMES)) add(v);
   return [...out];
 }
@@ -59,7 +59,7 @@ test("every string the opening page can show has its Japanese and its Chinese, o
   for (const k of Object.keys(SITE_JA)) assert.ok(/[\u0400-\u04ff]/.test(SITE_RU[k] ?? "") || /^\d/.test(SITE_RU[k] ?? "") || SITE_RU[k] === k, `Russian for ${k}`);
   assert.equal(tr("Language", "ru"), SITE_RU["Language"]);
   const samePt = Object.entries(SITE_PT).filter(([en, pt]) => en === pt).map(([en]) => en);
-  assert.deepEqual(samePt, ["Extras"], "every other entry is in Portuguese");
+  assert.deepEqual(samePt, ["Extras", "EXTRAS", "Kagetsu Tohya"], "every other entry is in Portuguese (Extras is Portuguese too; the game's name stays)");
   for (const [en, pt] of Object.entries(SITE_PT)) assert.equal(pt.split("\n").length, en.split("\n").length, `the same rows: ${en}`);
   // (the apps' words for "browser", which this walk, run as the site, does not reach)
   for (const s of ["In this app now", "No save data in this app yet.", "Nothing to export yet: the game has not been played in this app."]) assert.ok(SITE_JA[s] && SITE_ZH[s] && SITE_PT[s], s);
@@ -94,8 +94,8 @@ test("words made of parts: file names, sizes, versions, a language's name and th
   assert.equal(tr(U.UPDATE_TEXT.ask(12_300_000), "zh"), "有可用的更新（12 MB）。\n现在下载吗？");
   assert.equal(tr(U.UPDATE_TEXT.loading(1, 4), "ja"), "アップデートをダウンロード中  25%\n押すと中止します");
   assert.equal(tr(U.UPDATE_TEXT.langLoading("日语", 1, 2), "zh"), "正在下载日语  50%\n按下即可停止");
-  assert.match(tr(H.noneLine(H.TABS), "ja"), /「概要」「ダウンロード」「セーブデータ」「言語」、ゲームを始めるなら「プレイ」。$/);
-  assert.match(tr(H.noneLine(H.tabsFor("android")), "zh"), /“关于”、“存档”、“语言”，或选择“游玩”开始游戏。$/);
+  assert.match(tr(H.noneLine(H.TABS), "ja"), /「概要」「ダウンロード」「セーブデータ」「言語」「おまけ」、ゲームを始めるなら「プレイ」。$/);
+  assert.match(tr(H.noneLine(H.tabsFor("android")), "zh"), /“关于”、“存档”、“语言”、“附加内容”，或选择“游玩”开始游戏。$/);
   assert.equal(tr("saves made here: 3 in the list, 1 automatic", "ja"), "ここで作ったセーブ：一覧 3、自動 1");
   assert.match(tr("The 100% save is loaded: the scenes, pictures and songs above are its own, and yours are put aside until it is removed. The saves are still the ones made here.", "zh"), /^已载入100% 存档：/);
   assert.equal(tr("Saved as savedata000.", "pt"), "Salvo como savedata000.");
@@ -103,7 +103,7 @@ test("words made of parts: file names, sizes, versions, a language's name and th
   assert.equal(tr("Loaded the 100% save.", "pt"), "Save 100% carregado.");
   assert.equal(tr(U.UPDATE_TEXT.ask(12_300_000), "pt"), "Há uma atualização disponível (12 MB).\nBaixar agora?");
   assert.equal(tr(U.UPDATE_TEXT.langLoading(tr("Chinese", "pt"), 1, 2), "pt"), "Baixando o chinês  50%\nAperte para parar");
-  assert.match(tr(H.noneLine(H.TABS), "pt"), /SOBRE, BAIXAR, DADOS SALVOS, IDIOMA ou JOGAR ONLINE para começar o jogo\.$/);
+  assert.match(tr(H.noneLine(H.TABS), "pt"), /SOBRE, BAIXAR, DADOS SALVOS, IDIOMA, EXTRAS ou JOGAR ONLINE para começar o jogo\.$/);
   assert.equal(tr("saves made here: 3 in the list, 1 automatic", "pt"), "saves feitos aqui: 3 na lista, 1 automático");
   assert.equal(tr("saves made here: 1 in the list, 2 automatic", "pt"), "saves feitos aqui: 1 na lista, 2 automáticos");
   assert.match(tr("The 100% save is loaded: the scenes, pictures and songs above are its own, and yours are put aside until it is removed. The saves are still the ones made here.", "pt"), /^O save 100% está carregado: /);

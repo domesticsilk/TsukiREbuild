@@ -36,17 +36,19 @@ test("the apps are told by their own addresses, and nothing else is one", () => 
   assert.match(read("web-dev/desktop/main.js"), /const HOST = "tsukihime\.desktop";/);
 });
 
-test("the apps open on the opening page: ABOUT, SAVE DATA, LANGUAGE and PLAY, with no DOWNLOAD, and the three languages on LANGUAGE", () => {
+test("the apps open on the opening page: ABOUT, SAVE DATA, LANGUAGE, EXTRAS and PLAY, with no DOWNLOAD, and the three languages on LANGUAGE", () => {
   assert.equal(homeDue(new URLSearchParams("")), true);
   const app = tabsFor("android"), site = tabsFor(null);
   assert.equal(TABS, site, "(these tests run as the site)");
-  assert.deepEqual(app.map((t) => t.plate), ["ABOUT", "SAVE DATA", "LANGUAGE", "PLAY"]);
+  assert.deepEqual(app.map((t) => t.plate), ["ABOUT", "SAVE DATA", "LANGUAGE", "EXTRAS", "PLAY"]);
   assert.deepEqual(tabsFor("desktop"), app);
-  assert.deepEqual(site.map((t) => t.plate), ["ABOUT", "DOWNLOAD", "SAVE DATA", "LANGUAGE", "PLAY ONLINE"], "the site keeps five (GitHub's page in ABOUT, LANGUAGE its own: 2026-11-16)");
+  assert.deepEqual(site.map((t) => t.plate), ["ABOUT", "DOWNLOAD", "SAVE DATA", "LANGUAGE", "EXTRAS", "PLAY ONLINE"], "the site has six (GitHub's page in ABOUT, LANGUAGE its own: 2026-11-16; EXTRAS: 2026-12-01)");
   const kinds = (t) => t.sections.flatMap((s) => s.blocks).filter((b) => Array.isArray(b)).map((b) => b[0]);
   const all = app.flatMap(kinds);
   assert.deepEqual(all.filter((k) => k === "lang"), ["lang"], "the language plates, once");
   assert.ok(!all.includes("gpu"), "no notice about a browser's graphics setting");
+  assert.deepEqual(all.filter((k) => k === "extra"), ["extra", "extra"], "EXTRAS' two plates (the user, 2026-12-01: \"Add this extras tab to android and desktop\")");
+  assert.equal(app[3], site[4], "EXTRAS: the same tab as the site's");
   assert.ok(!JSON.stringify(app).includes(".apk") && !JSON.stringify(app).includes("Tsukihime-win-x64.zip"), "no downloads");
   // ABOUT: the site's, but for the notice of which browsers the site works in (the source's section in it, as on the site)
   assert.equal(app[0].sections.length, site[0].sections.length);
@@ -66,26 +68,27 @@ test("the apps open on the opening page: ABOUT, SAVE DATA, LANGUAGE and PLAY, wi
   assert.deepEqual(kinds(app[2]), ["lang"]);
   // PLAY: the language it starts in over the prompt that starts the game, as on the site's PLAY ONLINE, then the updates; the three plates (the
   // user, 2026-11-14: "yes add jp too") on LANGUAGE, with a line saying Japanese and Chinese are downloaded when first chosen
-  assert.deepEqual(app[3].sections.map((s) => s.head), ["Play", "Updates"]);
-  assert.deepEqual(kinds(app[3]), ["langnow", "press", "update"]);
-  assert.deepEqual(kinds(site[4]), ["gpu", "media", "langnow", "press"]);   // (media: the site's red lines where the sound or the movies can't play, formats.js; the apps have none)
+  assert.deepEqual(app.at(-1).sections.map((s) => s.head), ["Play", "Updates"]);
+  assert.deepEqual(kinds(app.at(-1)), ["langnow", "press", "update"]);
+  assert.deepEqual(kinds(site.at(-1)), ["gpu", "media", "langnow", "press"]);   // (media: the site's red lines where the sound or the movies can't play, formats.js; the apps have none)
   assert.deepEqual(LANG_PLATES.map((l) => l.plate), ["ENGLISH", "日本語", "中文", "PORTUGUÊS", "РУССКИЙ"]);   // (PORTUGUÊS only where its folder is: home.js langShown)
   // (what each language is: a short list under the plates, a row a language, and one line under it; the user, 2026-11-16, of a long wrapped
   // paragraph: "looks messy")
   assert.deepEqual(langLineFor(null).rows.map((r) => r[0]), ["ENGLISH", "日本語", "中文", "PORTUGUÊS", "РУССКИЙ", "ESPAÑOL"]);   // (ESPAÑOL: on its way, no plate)
   assert.equal(langLineFor(null).note, "Saves and progress carry over between languages. L changes it.");
   assert.equal(langLineFor("android").note, "日本語, 中文, PORTUGUÊS and РУССКИЙ are downloaded the first time they are chosen.\nSaves and progress carry over between languages. L changes it.");
-  assert.equal(noneLine(app), "An unofficial fan rebuild of the Tsukihime remake. Choose a page above: ABOUT, SAVE DATA, LANGUAGE, or PLAY to start the game.");
-  assert.match(noneLine(site), /ABOUT, DOWNLOAD, SAVE DATA, LANGUAGE, or PLAY ONLINE to start the game\.$/);
+  assert.equal(noneLine(app), "An unofficial fan rebuild of the Tsukihime remake. Choose a page above: ABOUT, SAVE DATA, LANGUAGE, EXTRAS, or PLAY to start the game.");
+  assert.match(noneLine(site), /ABOUT, DOWNLOAD, SAVE DATA, LANGUAGE, EXTRAS, or PLAY ONLINE to start the game\.$/);
   const home = read("web/app/js/home.js");
   assert.match(home, /export const TABS = tabsFor\(APP\);/);
   assert.match(home, /const HERE = APP \? "app" : "browser";/);
   assert.match(home, /\(k === "l" \|\| k === "L"\) && \(tab === LANGUAGE \|\| tab === PLAY\) && !e\.ctrlKey && !e\.metaKey && !e\.altKey\)/, "L goes through them in the apps too");
   assert.match(home, /const blocks = T && k === PLAY && n === 0 \?/, "how to play by touch once, under the prompt, not again under Updates");
   assert.equal(UPDATE_PLATE.plate, "CHECK FOR UPDATES");
-  // by touch the four are in one row along the top (the user, 2026-11-13); the site's five stay three over two
+  // by touch the five are in one row along the top (the user, 2026-11-13; five: 2026-12-01, "5 will fit fine in a row"); the site's six are three over three
   const T = TOUCH.homeRow, shown = TOUCH.bar.w * TOUCH.bar.scale, tall = TOUCH.bar.h * TOUCH.bar.scale;
-  assert.equal(T.cols, 4);
+  assert.equal(T.cols, 5);
+  assert.equal(T.pitch, TOUCH.bar.pitch, "as far apart as the control panel's five");
   assert.ok(app.length <= T.cols && site.length > T.cols);
   assert.ok(T.pitch > shown && T.pitch * (T.cols - 1) + shown <= T.w, "the row inside the stage, no plate over the next");
   assert.ok(T.y + tall <= T.height && T.height < TOUCH.home.height, "a strip one row high");

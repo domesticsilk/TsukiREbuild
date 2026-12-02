@@ -1,13 +1,13 @@
-// home.js - the page the game opens on: five tabs on the game's own panel, ABOUT (what this project is and how it was made, welcome.js, and where its source
+// home.js - the page the game opens on: six tabs on the game's own panel, ABOUT (what this project is and how it was made, welcome.js, and where its source
 // is), DOWNLOAD (the game as an app: Windows and Android to download, macOS and Linux to build), SAVE DATA (the browser's saves to and from the game's own
-// save file, savefile.js), LANGUAGE (the game's language, and English's two translations) and PLAY ONLINE, whose PRESS ANY BUTTON starts the game; that
+// save file, savefile.js), LANGUAGE (the game's language, and English's two translations), EXTRAS (two more games' sites, EXTRA_PLATES) and PLAY ONLINE, whose PRESS ANY BUTTON starts the game; that
 // press is also the click a browser wants before it plays sound. Its words are in the language the game is in (lang.js UILANG): English, or Japanese or
 // Chinese from sitewords.js, where the English below is looked up as it is drawn.
-// Built as the quick bar is (ui.js buildPanel), from the game's art: the mode panel's strip with five of its plates relettered, the title's picture under the
-// system menu's sky, Config's inner panel, the game's scroll bar and help band, and the title's own prompt.
+// Built as the quick bar is (ui.js buildPanel), from the game's art: the mode panel's strip with its plates relettered (six on the site, four in the
+// apps), the title's picture under the system menu's sky, Config's inner panel, the game's scroll bar and help band, and the title's own prompt.
 // It opens on every visit, for everyone, with no tab chosen and no plate lit: the column holds only the game's logo and a line naming the plates, so
 // a stray tap starts nothing. Not where the address asks for a scene (?script, for tests and the scene links in ABOUT's Extras).
-// The Android and desktop apps (web-dev/android, web-dev/desktop) open on it too, with four tabs (tabsFor): ABOUT, SAVE DATA, LANGUAGE and PLAY, the
+// The Android and desktop apps (web-dev/android, web-dev/desktop) open on it too, with five tabs (tabsFor): ABOUT, SAVE DATA, LANGUAGE, EXTRAS and PLAY, the
 // site's PLAY ONLINE under the app's name for it. There is no DOWNLOAD there (it is the download). LANGUAGE has the site's four language plates, but the
 // apps are built in English: Japanese's, Chinese's and Portuguese's files are downloaded the first time one is chosen, after asking (update.js langPlan); and PLAY's
 // page has the app's updates (update.js). What a browser does for the page the app does through apphost.js: Export's file goes where the player
@@ -68,6 +68,54 @@ const ABOUT_SECTIONS = SECTIONS.map(({ head, blocks }) => ({ head, blocks }));
 ABOUT_SECTIONS.splice(1, 0, SOURCE);
 // LANGUAGE: the three plates, and English's two translations under them while the game is in English (langBlock).
 const LANGUAGE_TAB = { plate: "LANGUAGE", sections: [{ head: "Language", blocks: [["lang"]] }] };
+// EXTRAS (the user, 2026-12-01), before PLAY ONLINE, and in the apps before PLAY ("Add this extras tab to android and desktop"): two more games of the same world, each on a site of its own. A section a game:
+// its title in the game's colour, with the glow the page's titles have in theirs (`cls`, style.css .hm-kagetsu / .hm-melty), what it is, one of the
+// panel's plates saying PLAY ONLINE that opens it (["extra", n]; no address under it: the user, "no need for those links when buttons do the
+// same"). The plate is the panel's own, as the top row's, in the game's colour in place of the panel's blue (tint, tintPlate): Kagetsu Tohya's
+// gold (#f4cf7c) and Melty Blood Re·ACT's red (#ff2a46), from those sites' own styles. (What each line says of its site is what that site has: Kagetsu's downloads, flowchart, guide and music player; Melty's two
+// players, controller and on-screen pad. Nothing of either story: the user, 2026-12-01, "youre giving spoilers".)
+export const EXTRA_PLATES = [
+  { plate: "PLAY ONLINE", name: "Kagetsu Tohya", href: "https://kagetsu.pages.dev/", wider: 0, tint: { hue: 40, turn: 0.3, sat: 1, scale: 0.85, opaque: 1.6 } },
+  { plate: "PLAY ONLINE", name: "Melty Blood Re·ACT", href: "https://meltyreact.pages.dev/", wider: 0, tint: { hue: 352, turn: 0.15, sat: 1.1, scale: 0.75, opaque: 1.6 } },
+];
+const EXTRAS_TAB = { plate: "EXTRAS", sections: [
+  { head: "Kagetsu Tohya", cls: "hm-kagetsu", blocks: [
+    "The original Tsukihime's fan disc, from 2001, played in the browser, and also available to download for Windows, macOS, Linux and Android.",
+    "A new story with Tsukihime's cast, best read after finishing Tsukihime.",
+    "The site has the story's flowchart, a guide to the choices for each ending, and a music player.",
+    ["extra", 0]] },
+  { head: "Melty Blood Re·ACT", cls: "hm-melty", blocks: [
+    "The fighting game of Tsukihime's world, played in the browser.",
+    "Made by French-Bread (then Watanabe Seisakujo) with TYPE-MOON; Re·ACT, from 2004, is its update, with more fighters.",
+    "Played with a keyboard, a controller or the on-screen pad, by one player or two.",
+    ["extra", 1]] },
+] };
+// The panel's plate art (quickBarArt's sheet, as RGBA) moved from its blue to another colour: each pixel's hue from the art's blue band (cyan in the
+// pressed row, blue under the pointer) to `hue`, the band's spread kept by `turn` so the pressed row stays the lighter; its saturation by `sat`; its
+// lightness by `scale` as far as it is coloured (so the plate keeps its lit rim and darker middle, as the panel's own plates have them, and the words
+// stay white), then drawn toward `light` as far as `pull` and its colour take it; and its opacity raised as far as `opaque` and its colour take it
+// (the art is half clear, and its blue over the page's blue sky reads as blue; gold or red over it would read as grey or purple). Grey is left as it
+// is: the plate's metal and its white words stay.
+export function tintPlate({ hue, turn = 0.3, sat = 1, scale = 1, light = 0.5, pull = 0, opaque = 0 }) {
+  return (d) => {
+    for (let k = 0; k < d.length; k += 4) {
+      if (!d[k + 3]) continue;
+      const r = d[k] / 255, g = d[k + 1] / 255, b = d[k + 2] / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, c = max - min;
+      if (c < 1 / 255) continue;
+      const s = c / (1 - Math.abs(2 * l - 1));
+      let h = (max === r ? ((g - b) / c) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60;
+      if (h < 0) h += 360;
+      const h2 = (((hue + (205 - Math.max(170, Math.min(240, h))) * turn) % 360) + 360) % 360;
+      const ls = Math.min(1, l * (1 - (1 - scale) * Math.min(1, 2 * c))), s2 = Math.min(1, s * sat), l2 = ls + (light - ls) * Math.min(1, c * pull);
+      const c2 = (1 - Math.abs(2 * l2 - 1)) * s2, x = c2 * (1 - Math.abs(((h2 / 60) % 2) - 1)), m = l2 - c2 / 2;
+      const [r2, g2, b2] = h2 < 60 ? [c2, x, 0] : h2 < 120 ? [x, c2, 0] : h2 < 180 ? [0, c2, x] : h2 < 240 ? [0, x, c2] : h2 < 300 ? [x, 0, c2] : [c2, 0, x];
+      d[k] = Math.round((r2 + m) * 255); d[k + 1] = Math.round((g2 + m) * 255); d[k + 2] = Math.round((b2 + m) * 255);
+      // (the plate's body, not the faint glow round it, which would come out in specks)
+      if (opaque) d[k + 3] = Math.round(d[k + 3] + (255 - d[k + 3]) * Math.min(1, c * opaque) * Math.min(1, d[k + 3] / 128));
+    }
+  };
+}
 const SITE_TABS = [
   { plate: "ABOUT", sections: ABOUT_SECTIONS },
   { plate: "DOWNLOAD", sections: [
@@ -77,7 +125,7 @@ const SITE_TABS = [
       ["note", "Downloaded the app before 13 November 2026? Please download it again: those first versions cannot update themselves. They open straight on the game's title, not on a page of tabs like this one. On Android, install the new one over the old one; on Windows, extract it and play from the new folder. Your saves stay."],
       "The whole game as an app that needs no connection: every picture, voice, song and movie is inside it, and nothing is fetched while you play. Windows and Android have a download here; for macOS and Linux the same app is built from the source, below.",
       ["facts", [[DESKTOP.size, "Windows"], [APK.size, "Android"], ["0", "connections needed"]]],
-      "It is this site's game in a window of its own, opening on this page's ABOUT, SAVE DATA, LANGUAGE and PLAY. It is in English; 日本語 and 中文 (about 100 MB) and PORTUGUÊS (3 MB) are downloaded inside it the first time they are chosen on LANGUAGE. Saves are kept in the app, apart from this site's, and stay when a newer version replaces it; SAVE DATA moves progress between the app and this site as a file. Leaving the app makes the automatic save, so you come back to where you were.",
+      "It is this site's game in a window of its own, opening on this page's ABOUT, SAVE DATA, LANGUAGE, EXTRAS and PLAY. It is in English; 日本語 and 中文 (about 100 MB) and PORTUGUÊS (3 MB) are downloaded inside it the first time they are chosen on LANGUAGE. Saves are kept in the app, apart from this site's, and stay when a newer version replaces it; SAVE DATA moves progress between the app and this site as a file. Leaving the app makes the automatic save, so you come back to where you were.",
       "The app keeps itself up to date: when it opens with a connection it looks here for a newer version, asks, and downloads only the files that changed, so a fix is not this download again.",
     ] },
     { head: "Windows", blocks: [
@@ -124,6 +172,7 @@ const SITE_TABS = [
     ]],
   ] }] },
   LANGUAGE_TAB,
+  EXTRAS_TAB,
   { plate: "PLAY ONLINE", sections: [{ head: "Play in the browser", blocks: [
     ["gpu"],
     PLAY_LINE,
@@ -133,8 +182,8 @@ const SITE_TABS = [
     ["press"],
   ] }] },
 ];
-// In the apps: ABOUT without its first notice (which browsers the site works in), SAVE DATA saying where the app keeps things, LANGUAGE as on the site,
-// and PLAY: everything is in the app, so its page has no notice about the browser's graphics setting; the language it starts in over the prompt, as on
+// In the apps: ABOUT without its first notice (which browsers the site works in), SAVE DATA saying where the app keeps things, LANGUAGE and EXTRAS
+// as on the site (EXTRAS' plates open the system's browser), and PLAY: everything is in the app, so its page has no notice about the browser's graphics setting; the language it starts in over the prompt, as on
 // the site, and under it the app's updates (["update"], update.js).
 const APP_TABS = [
   { plate: "ABOUT", sections: SITE_TABS[0].sections.map((s, n) => (n ? s : { head: s.head, blocks: s.blocks.filter((b) => b[0] !== "note" && b[0] !== "media") })) },
@@ -144,6 +193,7 @@ const APP_TABS = [
     ...SITE_TABS[2].sections[0].blocks.slice(2),
   ] }] },
   LANGUAGE_TAB,
+  EXTRAS_TAB,
   { plate: "PLAY", sections: [
     { head: "Play", blocks: [
       "Everything the game plays is inside this app: no connection is needed, and nothing is fetched while you play. Saves, settings and progress are kept in the app; SAVE DATA saves the settings and progress as a file.",
@@ -153,7 +203,7 @@ const APP_TABS = [
     { head: UPDATE_TEXT.head, blocks: [UPDATE_TEXT.what, ["update"]] },
   ] },
 ];
-// The tabs: the site's five, or the app's four.
+// The tabs: the site's six, or the app's five.
 export const tabsFor = (app) => (app ? APP_TABS : SITE_TABS);
 export const TABS = tabsFor(APP);
 // PLAY ONLINE's notice, first on its page: with the browser drawing on the processor instead of the graphics card the game stutters and its frame rate falls.
@@ -280,7 +330,7 @@ export async function openHome(ui, { started = null } = {}) {
   const T = ui.touch ? TOUCH : null, P = T ? { w: T.bar.w, h: T.bar.h } : PLATE;
   const shown = T ? P.w * T.bar.scale : P.w;
   // by touch (TOUCH.home; held upright TOUCH.homeUpright, touch.js place sets html.upright): rows of L.cols plates, each row centred, so three
-  // plates over two; the apps' four are few enough for one row (TOUCH.homeRow). With a mouse: all in one row.
+  // plates over three; the apps' five are few enough for one row (TOUCH.homeRow). With a mouse: all in one row.
   const upright = () => document.documentElement.classList.contains("upright");
   const LAND = TABS.length <= TOUCH.homeRow.cols ? TOUCH.homeRow : TOUCH.home;   // (on the game's stage: one row where they fit it)
   const rowOf = (L, i) => { const row = Math.floor(i / L.cols), count = Math.min(L.cols, TABS.length - row * L.cols); return [row, count]; };
@@ -304,6 +354,9 @@ export async function openHome(ui, { started = null } = {}) {
     quickBarArt([{ label: tr(UPDATE_PLATE.plate) }], { w: P.w + UPDATE_PLATE.wider, h: P.h }), quickBarArt(EN_PLATES.map((l) => ({ label: l.plate })), P),
     quickBarArt([{ label: tr(CIEL_PLATE.plate) }], { w: P.w + CIEL_PLATE.wider, h: P.h }),
     ...ART.map((a) => { const i = new Image(); i.src = asset(`/assets/ui/${a}.webp`); return i.decode().catch(() => {}); })]);
+  // (EXTRAS' plates, each a sheet of its own in its own colour; only where the page has that tab)
+  const extraSheets = TABS.includes(EXTRAS_TAB)
+    ? await Promise.all(EXTRA_PLATES.map((e) => quickBarArt([{ label: tr(e.plate) }], { w: P.w + e.wider, h: P.h }, tintPlate(e.tint)))) : [];
   const official = await officialThere;
   return new Promise((done) => {
     black.remove();
@@ -552,6 +605,49 @@ export async function openHome(ui, { started = null } = {}) {
       b.addEventListener("click", (e) => { e.stopPropagation(); saveActs[s.act](); });
       return b;
     };
+    // EXTRAS' plates: the site in a tab of its own, opened within the click so that no popup blocker takes it (in the app, in the system's browser)
+    const openSite = (href) => {
+      if (leaving) return;
+      ui.audio.start();
+      ui.sound(1);
+      if (HOST) { HOST.call("open", { url: href }).catch(() => {}); return; }
+      globalThis.open(href, "_blank", "noopener");
+    };
+    // EXTRAS' plates light as the panel's plates above do (the user, 2026-12-01: "glow ... doesnt match how it works on the buttons on the top
+    // bar"): a ButtonState each, stepped with the panel's (ui.animate); under the pointer the bright row, with the same row laid over it additively
+    // that flashes and fades over 10 frames; pressed, the pressed row for 10 frames. extraPlates: those on the page now (show() empties it).
+    let extraPlates = [];
+    const extraBlock = (n) => {
+      const e = EXTRA_PLATES[n], art = extraSheets[n] || null, w = P.w + e.wider;
+      const wide = e.wider > 0 ? " wide" : "";
+      const b = el("button", `qbtn hm-save-plate${wide} r1${art ? " art" : ""}`, tr(e.plate));
+      b.style.cssText = `width:${w}px;height:${P.h}px;`;
+      b.setAttribute("aria-label", `${tr(e.plate)}: ${tr(e.name)}`);   // (both plates say PLAY ONLINE)
+      const lit = el("div", "sp fx-add");
+      lit.style.cssText = `left:0;top:0;width:${w}px;height:${P.h}px;opacity:0;`;
+      if (art) { b.style.backgroundImage = lit.style.backgroundImage = `url("${art}")`; b.style.backgroundPosition = `0 ${-P.h}px`; lit.style.backgroundPosition = `0 ${-2 * P.h}px`; }
+      b.append(lit);
+      const x = { b, lit, art, wide, st: new ButtonState(), hover: false, row: 1 };
+      b.addEventListener("pointerenter", (ev) => { if (ev.pointerType !== "touch") x.hover = true; });
+      b.addEventListener("pointerleave", () => { x.hover = false; });
+      b.addEventListener("click", (ev) => { ev.stopPropagation(); if (leaving) return; x.st.pressFor(10); openSite(e.href); });
+      extraPlates.push(x);
+      const row = el("div", "hm-save-row hm-extra");
+      row.append(b);
+      return row;
+    };
+    const stepExtras = (dt) => {
+      for (const x of extraPlates) {
+        x.st.step(dt, x.hover);
+        const row = x.st.state === 4 ? 3 : x.hover ? 2 : 1;
+        if (x.row !== row) {
+          x.row = row;
+          x.b.className = `qbtn hm-save-plate${x.wide} r${row}${x.art ? " art" : ""}`;
+          if (x.art) x.b.style.backgroundPosition = `0 ${-row * P.h}px`;
+        }
+        x.lit.style.opacity = String(x.art ? x.st.flash : 0);
+      }
+    };
     const savesBlock = () => {
       const box = el("div", "hm-saves");
       const row = el("div", "hm-save-row");
@@ -654,6 +750,7 @@ export async function openHome(ui, { started = null } = {}) {
       if (b[0] === "media") return mediaBlock();
       if (b === PLAY_LINE && appleTouch()) return blockEl(trBlock(MEDIA_TEXT.playApple));
       if (b[0] === "saves") return savesBlock();
+      if (b[0] === "extra") return extraBlock(b[1]);
       if (b[0] === "data") return dataBlock();
       if (b[0] === "press") {
         prompt = el("button", "hm-press");
@@ -692,6 +789,7 @@ export async function openHome(ui, { started = null } = {}) {
       tab = k;
       prompt = null;
       status = null;
+      extraPlates = [];
       updLine = updVersion = null;
       pulse = { alpha: 0, up: true };
       if (k === NONE) {
@@ -702,7 +800,7 @@ export async function openHome(ui, { started = null } = {}) {
         return;
       }
       inner.replaceChildren(...TABS[k].sections.map((s, n) => {
-        const part = el("div", "hm-part");
+        const part = el("div", s.cls ? `hm-part ${s.cls}` : "hm-part");
         // (on a touch device the PLAY ONLINE page also says, under its prompt, how the game is played by touch: there are no hints to find by resting a
         // pointer)
         const kept = s.blocks.filter((b) => (b[0] !== "gpu" || accel !== "on") && !(T && b === FULL_KEY_LINE));
@@ -714,7 +812,7 @@ export async function openHome(ui, { started = null } = {}) {
       shownAt = 0;
       list.scrollTop = 0;
     };
-    // the plates' places, again whenever the window is turned (by touch a row above or below is two arrows away: Left and Right walk all five)
+    // the plates' places, again whenever the window is turned (by touch a row above or below is two arrows away: Left and Right walk them all)
     const place = () => plates.forEach((b, i) => { const [x, top] = spot(i); b.style.left = `${x}px`; b.style.top = `${top}px`; });
     addEventListener("resize", place);
     const leave = () => {
@@ -823,6 +921,7 @@ export async function openHome(ui, { started = null } = {}) {
         }
         b.lit.style.opacity = String(sheet ? b.st.flash : 0);
       });
+      stepExtras(dt);
       if (shownAt < 18) { shownAt = Math.min(18, shownAt + dt); inner.style.opacity = String(shownAt / 18); }
       if (prompt && !leaving) { pulse = pressPulse(pulse, dt); prompt.style.opacity = String(pulse.alpha); }
     });

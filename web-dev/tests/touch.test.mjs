@@ -1207,12 +1207,12 @@ test("Firefox on Android draws a movie's own element: painted to a canvas its fr
   assert.match(main, /const paintsNothing = \/Android\/i\.test\(navigator\.userAgent \|\| ""\);\nfunction paintMovie\(v\) \{\n  stopPaintingMovie\(v\);   \/\/ nothing of the last movie\n  if \(paintsNothing\) return;/);
 });
 
-test("the opening page on a touch device: its five plates three over two in the strip's middle, and how to play by touch under PLAY ONLINE's prompt", async () => {
+test("the opening page on a touch device: its six plates three over three in the strip's middle, and how to play by touch under PLAY ONLINE's prompt", async () => {
   const { TOUCH_INTRO } = await import("../../web/app/js/welcome.js");
   const { TABS, PLAY } = await import("../../web/app/js/home.js");
   const h = source("js/home.js"), B = TOUCH.bar, H = TOUCH.home;
-  assert.equal(TABS.length, 5);
-  assert.equal(H.cols, 3, "three plates over two");
+  assert.equal(TABS.length, 6);
+  assert.equal(H.cols, 3, "three plates over three");
   assert.match(h, /const blocks = T && k === PLAY && n === 0 \? \[\.\.\.kept, \.\.\.TOUCH_INTRO\] : kept;/);
   assert.match(h, /const accel = T \? "on" : glAccel\(\);/, "no hardware acceleration notice by touch");
   assert.deepEqual(TABS[PLAY].sections.at(-1).blocks.at(-1), ["press"], "the prompt before the notes");

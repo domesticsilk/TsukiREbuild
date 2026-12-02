@@ -176,17 +176,18 @@ const PANEL_ART = { w: 220, h: 62, x: 10, dx: 232, y: 9, dy: 72, clean: 2, hole:
 // The sheet of the bar's buttons, one column a button and the art's four rows, as a picture's address; null where it
 // cannot be made (the art missing, no canvas). A button with a plate in the game (def.art) is that plate cut to the new
 // width: the bare plate drawn narrower, its ends kept, and the plate's own middle with its mark laid over it, blended at
-// the sides. The others are the bare plate with their word drawn as the game's two words are.
-export function quickBarArt(defs, B) {
+// the sides. The others are the bare plate with their word drawn as the game's two words are. recolour: given, the finished sheet's pixels (RGBA)
+// are handed to it before the picture is made, for plates in a colour other than the panel's blue (home.js EXTRA_PLATES).
+export function quickBarArt(defs, B, recolour = null) {
   return new Promise((done) => {
     if (typeof Image === "undefined") { done(null); return; }
     const img = new Image();
     img.onerror = () => done(null);
-    img.onload = () => { try { done(drawQuickBar(img, defs, B)); } catch (e) { console.warn("quick bar:", e.message); done(null); } };
+    img.onload = () => { try { done(drawQuickBar(img, defs, B, recolour)); } catch (e) { console.warn("quick bar:", e.message); done(null); } };
     img.src = url("MODEPNL_PARTS_JA", "mode_panel_btn_ja");
   });
 }
-function drawQuickBar(img, defs, B) {
+function drawQuickBar(img, defs, B, recolour = null) {
   const A = PANEL_ART, W = B.w, H = A.h, N = A.w;
   const src = document.createElement("canvas");
   src.width = img.naturalWidth; src.height = img.naturalHeight;
@@ -275,6 +276,7 @@ function drawQuickBar(img, defs, B) {
       g.restore();
     });
   }
+  if (recolour) { const im = g.getImageData(0, 0, sheet.width, sheet.height); recolour(im.data); g.putImageData(im, 0, 0); }
   return sheet.toDataURL("image/png");
 }
 // The mode panel's strip H high, for a touch device's panels (TOUCH.bar): modepanel_window's lower edge as it is, under

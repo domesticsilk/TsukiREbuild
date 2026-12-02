@@ -2406,3 +2406,31 @@ reload's read, wants the first word not 0). `make_fullsave.py` checks +2 as well
 file: 439 started, 435 completed, 574 lines, as `decode_save.py` reads it; exported over itself, `cmp` equal. On the SAVE DATA page in an
 isolated Chromium (new profile), picked through the page's own file input: "Loaded savedata000.", 399 / 495 scenes, 1016 / 1977 pictures,
 93 / 95 songs, no page errors.
+
+## EXTRAS tab: Kagetsu Tohya and Melty Blood Re·ACT, 2026-12-01
+
+**Asked (the user):** a tab "Extras" before PLAY ONLINE, with links to kagetsu.pages.dev and meltyreact.pages.dev, and a button for
+each, the same as the top row's plates but in Kagetsu's yellow and Melty's red instead of blue; then "glow on those 2 buttons you added
+doesnt match how it works on the buttons on the top bar"; then the titles in their colours with the glow they have, PLAY ONLINE on the
+buttons, and a line or two more for each game; then "Say also available for download in kagetsu tohya first line. ALso youre
+giving spoilers"; then "no need for those links when buttons do the same"; then "Add this extras tab to android and desktop, 5 will fit fine in a row".
+**Changed:** `home.js` `SITE_TABS` has EXTRAS between LANGUAGE and PLAY ONLINE, and `APP_TABS` the same tab between LANGUAGE and PLAY;
+by touch the apps' five stay in one row (`touch.js` `TOUCH.homeRow` cols 5, pitch 372 as the control panel's five), and DOWNLOAD's
+line naming the apps' tabs says EXTRAS too (all five languages). A section a game: its title in its colour with the titles' three glows in that colour (`cls`, style.css `.hm-kagetsu` gold #f4cf7c
+with amber outermost, `.hm-melty` red #ff4a62 with #ff2a46 and crimson), three lines (what it is, with Kagetsu's downloads for Windows, macOS,
+Linux and Android; who made it, with no word of either story; what its site has: Kagetsu's flowchart, ending guide and music player,
+Melty's keyboard / controller / on-screen pad and two players, as those sites' own pages show),
+one of the panel's plates saying PLAY ONLINE at the top row's size (`EXTRA_PLATES`) that opens the site in a new tab
+(`window.open(..., "noopener")` within the click; in an app the system's browser); no address link under it. The plate is the panel's
+own art (`ui.js` `quickBarArt`, which takes an optional `recolour` for the finished sheet; the default path is unchanged) moved from blue
+by `tintPlate`: hue to 40 (Kagetsu's `--gold`) or 352 (Melty's `--mb-glow` #ff2a46), lightness scaled as far as a pixel is coloured, so
+the lit rim and darker middle stay and the words stay white, and the coloured body made less clear (half-clear red over the page's blue
+sky read as purple). The plates light as the top row's do: a `ButtonState` each, stepped with the panel's, the bright row under the
+pointer with its additive flash (`fx-add`) fading over 10 frames, the pressed row for 10 frames. Words: EXTRAS and the six lines in ja /
+zh / pt / ru (ru's plate БОНУСЫ: ДОПОЛНИТЕЛЬНО only fitted squeezed edge to edge); the games' names in SAME. Every new
+Chinese letter is in zh's own text, so the cut fonts have them.
+**Checked:** Chromium 1920 x 1080: six plates in one row; both plates at rest, under the pointer, at the flash's first frame and pressed
+beside the top row's (the flash blooms gold and red as the blue does); frame by frame the flash is 0.9 falling 0.1 a frame as on the top
+row; each plate opens its site in a new tab with no opener; touch (844 x 390 and upright 390 x 844): three plates over three; the page served as the Android app's address
+(appassets.androidplatform.net, touch, 844 x 390): five plates in one row from x 51 to 1539; as the desktop app's (tsukihime.desktop): five in a row; ja, zh,
+ru, pt pages and the opening line. Tests: 846, 843 pass, 3 skipped.

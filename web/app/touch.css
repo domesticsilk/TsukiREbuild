@@ -108,7 +108,7 @@ html.touch .modepanel.hm.on { transform: none; }
 html.touch .hm-scroll { top: 266px; height: 814px; }
 html.touch .hm-bar { position: absolute; inset: 0; pointer-events: none; transform-origin: 0 993px; transform: scaleY(.81); }
 html.touch .hm-bar > .scrollstrip { pointer-events: auto; }
-/* ... with the plates in one row (the apps' four, home.js hm-row1, TOUCH.homeRow): the strip one row high, the column and its scroll bar from there */
+/* ... with the plates in one row (the apps' five, home.js hm-row1, TOUCH.homeRow): the strip one row high, the column and its scroll bar from there */
 html.touch:not(.upright) .hm-row1 .modepanel.hm { height: 150px; transform: translateY(-158px); }
 html.touch:not(.upright) .hm-row1 .modepanel.hm.on { transform: none; }
 html.touch:not(.upright) .hm-row1 .hm-scroll { top: 150px; height: 930px; }
