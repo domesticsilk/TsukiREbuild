@@ -37,6 +37,7 @@ function pageStrings() {
   for (const v of Object.values(U.UPDATE_TEXT)) add(v);
   for (const v of Object.values(F.MEDIA_TEXT)) add(v);
   for (const app of [null, "android"]) add(H.langLineFor(app).note);
+  add(H.LANG_ISSUES);
   add(H.EN_LINE.head); add(H.EN_LINE.note);
   block(["rows", H.LANG_ROWS]);
   for (const v of Object.values(H.LANG_NOW)) add(v);

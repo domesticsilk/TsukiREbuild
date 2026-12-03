@@ -125,7 +125,7 @@ const SITE_TABS = [
       ["note", "Downloaded the app before 13 November 2026? Please download it again: those first versions cannot update themselves. They open straight on the game's title, not on a page of tabs like this one. On Android, install the new one over the old one; on Windows, extract it and play from the new folder. Your saves stay."],
       "The whole game as an app that needs no connection: every picture, voice, song and movie is inside it, and nothing is fetched while you play. Windows and Android have a download here; for macOS and Linux the same app is built from the source, below.",
       ["facts", [[DESKTOP.size, "Windows"], [APK.size, "Android"], ["0", "connections needed"]]],
-      "It is this site's game in a window of its own, opening on this page's ABOUT, SAVE DATA, LANGUAGE, EXTRAS and PLAY. It is in English; 日本語 and 中文 (about 100 MB) and PORTUGUÊS (3 MB) are downloaded inside it the first time they are chosen on LANGUAGE. Saves are kept in the app, apart from this site's, and stay when a newer version replaces it; SAVE DATA moves progress between the app and this site as a file. Leaving the app makes the automatic save, so you come back to where you were.",
+      "It is this site's game in a window of its own, opening on this page's ABOUT, SAVE DATA, LANGUAGE, EXTRAS and PLAY. It is in English; 日本語 and 中文 (about 100 MB) and PORTUGUÊS (about 200 MB) are downloaded inside it the first time they are chosen on LANGUAGE. Saves are kept in the app, apart from this site's, and stay when a newer version replaces it; SAVE DATA moves progress between the app and this site as a file. Leaving the app makes the automatic save, so you come back to where you were.",
       "The app keeps itself up to date: when it opens with a connection it looks here for a newer version, asks, and downloads only the files that changed, so a fix is not this download again.",
     ] },
     { head: "Windows", blocks: [
@@ -257,7 +257,7 @@ export function glAccel() {
 export const ABOUT = 0, PLAY = TABS.length - 1, SAVE = TABS.findIndex((t) => t.plate === "SAVE DATA"), LANGUAGE = TABS.findIndex((t) => t.plate === "LANGUAGE"), NONE = -1;
 // The language, chosen on LANGUAGE (lang.js): the panel's plates, the one in use lit as a chosen tab is. English is the
 // translation the port was made from; Japanese is the original game's own text, set as its engine sets it; Chinese is the Chinese fan translation of the
-// original game, set the same way; Portuguese is HanabiWorks' Brazilian Portuguese fan translation, finished up to Ciel's day 5, with the English where it has no scene.
+// original game, set the same way; Portuguese is Fate Café's and HanabiWorks' Brazilian Portuguese fan translation, with its own menus, pictures and movies.
 // Saves and progress are the same ones in all. In the apps 日本語, 中文 and PORTUGUÊS are downloaded when first chosen, and on the site a language's
 // files are asked for only once it is the one played (lang.js LAYERS): nothing of Portuguese's for anyone who has not chosen it.
 // The plates, the rows and PLAY's lines come from the language table (languages.js): a language is a row there.
@@ -270,6 +270,8 @@ export const EN_PLATES = [{ english: "tsukihimates", plate: "TSUKIHIMATES" }, { 
 export const EN_LINE = { head: "Which English translation?",
   note: "Tsukihimates (the fan translation) is recommended. Aniplex is the official translation." };
 const CARRY = "Saves and progress carry over between languages. L changes it.";
+// (the user, 2026-12-03: a translation's mistakes are its translators' to fix, not this site's)
+export const LANG_ISSUES = "For translation problems, contact that language's translation team.";
 // (in the apps: "日本語, 中文 and PORTUGUÊS are downloaded the first time they are chosen.", from the table's `download`)
 export const langLineFor = (app, table = LANGUAGE_TABLE) => {
   const note = app ? downloadNoteOf(table) : null;
@@ -723,7 +725,7 @@ export async function openHome(ui, { started = null } = {}) {
       }
       const rows = blockEl(trBlock(["rows", langLine.rows]));
       rows.classList.add("hm-rows", "hm-lang-rows");
-      parts.push(rows, el("p", "hm-lang-note", tr(langLine.note)));
+      parts.push(rows, el("p", "hm-lang-note", tr(langLine.note)), el("p", "hm-lang-note", tr(LANG_ISSUES)));
       langBox.replaceChildren(...parts);
     };
     // PLAY's and ABOUT's lines in red, only where they are so: the sound's (the decode is asked once, formats.js, and the line comes when it answers; never
