@@ -175,7 +175,7 @@ export const SITE_RU = {
   "EXTRAS": "БОНУСЫ",
   "Kagetsu Tohya": "Kagetsu Tohya",
   "The original Tsukihime's fan disc, from 2001, played in the browser, and also available to download for Windows, macOS, Linux and Android.": "Фан-диск оригинальной Tsukihime 2001 года — играйте в браузере или скачайте для Windows, macOS, Linux и Android.",
-  "A new story with Tsukihime's cast, best read after finishing Tsukihime.": "Новая история с героями Tsukihime; лучше читать после прохождения Tsukihime.",
+  "A new story with Tsukihime's cast, best read after finishing [[Tsukihime (2000)]].": "Новая история с героями Tsukihime; лучше читать после прохождения [[Tsukihime (2000)]].",
   "The site has the story's flowchart, a guide to the choices for each ending, and a music player.": "На сайте есть блок-схема сюжета, подсказки по выборам для каждой концовки и музыкальный плеер.",
   "The fighting game of Tsukihime's world, played in the browser.": "Файтинг по миру Tsukihime — играйте в браузере.",
   "Made by French-Bread (then Watanabe Seisakujo) with TYPE-MOON; Re·ACT, from 2004, is its update, with more fighters.": "Создана French-Bread (тогда Watanabe Seisakujo) вместе с TYPE-MOON; Re·ACT 2004 года — обновлённая версия с новыми бойцами.",

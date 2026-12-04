@@ -27,7 +27,7 @@ function pageStrings() {
     if (b[0] === "h" || b[0] === "note") add(b[1]);
     else if (b[0] === "rows") for (const [n, w, f] of b[1]) { if (!f) add(n); add(w); }
     else if (b[0] === "facts") for (const [, w] of b[1]) add(w);
-    else if (b[0] === "link") add(b[1]);
+    else if (b[0] === "link" || b[0] === "linked") add(b[1]);
   };
   for (const app of [null, "android"]) for (const t of H.tabsFor(app)) { add(t.plate); for (const s of t.sections) { add(s.head); s.blocks.forEach(block); } }
   W.TOUCH_INTRO.forEach(block);

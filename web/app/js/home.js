@@ -74,6 +74,8 @@ const LANGUAGE_TAB = { plate: "LANGUAGE", sections: [{ head: "Language", blocks:
 // same"). The plate is the panel's own, as the top row's, in the game's colour in place of the panel's blue (tint, tintPlate): Kagetsu Tohya's
 // gold (#f4cf7c) and Melty Blood Re·ACT's red (#ff2a46), from those sites' own styles. (What each line says of its site is what that site has: Kagetsu's downloads, flowchart, guide and music player; Melty's two
 // players, controller and on-screen pad. Nothing of either story: the user, 2026-12-01, "youre giving spoilers".)
+// The one address among the words (the user, 2026-12-03: "make this tsukihime into tsukihime(2001) and add a link", then "tsukihime was 2000"):
+// the original game, named with its year, is a link to a site where it is read (["linked", words, address]: the words between [[ and ]] are the link).
 export const EXTRA_PLATES = [
   { plate: "PLAY ONLINE", name: "Kagetsu Tohya", href: "https://kagetsu.pages.dev/", wider: 0, tint: { hue: 40, turn: 0.3, sat: 1, scale: 0.85, opaque: 1.6 } },
   { plate: "PLAY ONLINE", name: "Melty Blood Re·ACT", href: "https://meltyreact.pages.dev/", wider: 0, tint: { hue: 352, turn: 0.15, sat: 1.1, scale: 0.75, opaque: 1.6 } },
@@ -81,7 +83,7 @@ export const EXTRA_PLATES = [
 const EXTRAS_TAB = { plate: "EXTRAS", sections: [
   { head: "Kagetsu Tohya", cls: "hm-kagetsu", blocks: [
     "The original Tsukihime's fan disc, from 2001, played in the browser, and also available to download for Windows, macOS, Linux and Android.",
-    "A new story with Tsukihime's cast, best read after finishing Tsukihime.",
+    ["linked", "A new story with Tsukihime's cast, best read after finishing [[Tsukihime (2000)]].", "https://www.readtsukihi.me/"],
     "The site has the story's flowchart, a guide to the choices for each ending, and a music player.",
     ["extra", 0]] },
   { head: "Melty Blood Re·ACT", cls: "hm-melty", blocks: [
@@ -742,6 +744,19 @@ export async function openHome(ui, { started = null } = {}) {
       drawLang();
       return langBox;
     };
+    // A link: a page in a tab of its own, or with a file name a download.
+    const linkEl = (cls, text, href, file) => {
+      const a = el("a", cls, text);
+      a.href = href;
+      a.rel = "noopener";
+      if (file) a.download = file; else a.target = "_blank";
+      a.addEventListener("click", (e) => {
+        e.stopPropagation(); ui.audio.start(); ui.sound(1);
+        // (in the app a web page opens in the system's browser, not in the game's window)
+        if (HOST && /^https:\/\//.test(a.href)) { e.preventDefault(); HOST.call("open", { url: a.href }).catch(() => {}); }
+      });
+      return a;
+    };
     const block = (b) => {
       if (b[0] === "lang") return langBlock();
       if (b[0] === "langnow") {
@@ -768,17 +783,12 @@ export async function openHome(ui, { started = null } = {}) {
         box.append(blockEl(trBlock(["rows", GPU_NOTICE.rows])));
         return box;
       }
-      if (b[0] === "link") {
-        const a = el("a", "hm-link", tr(b[1]));
-        a.href = b[2];
-        a.rel = "noopener";
-        if (b[3]) a.download = b[3]; else a.target = "_blank";
-        a.addEventListener("click", (e) => {
-          e.stopPropagation(); ui.audio.start(); ui.sound(1);
-          // (in the app a web page opens in the system's browser, not in the game's window)
-          if (HOST && /^https:\/\//.test(a.href)) { e.preventDefault(); HOST.call("open", { url: a.href }).catch(() => {}); }
-        });
-        return a;
+      if (b[0] === "link") return linkEl("hm-link", tr(b[1]), b[2], b[3]);
+      if (b[0] === "linked") {
+        // (a paragraph with a link among its words: what is between [[ and ]], wherever the page's language has it)
+        const text = trBlock(b)[1], m = /^(.*?)\[\[(.+?)\]\](.*)$/s.exec(text), p = el("p");
+        if (m) p.append(m[1], linkEl("hm-inline", m[2], b[2]), m[3]); else p.textContent = text;
+        return p;
       }
       const e = blockEl(trBlock(b));
       if (b[0] === "facts" && b[1].length === 3) e.classList.add("hm-three");   // (three figures stay in one row, even upright)
