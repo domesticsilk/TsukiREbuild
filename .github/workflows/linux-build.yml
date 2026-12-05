@@ -1,5 +1,5 @@
 
-name: Linux Build
+name: TsukiREbuild Linux Build
 
 on:
   workflow_dispatch:
@@ -20,29 +20,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web-dev/desktop/package-lock.json
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Check assets
+      - name: Check available disk
+        run: df -h /
+
+      - name: Verify assets
         run: |
-          test -f web/assets/text.json || {
-            echo "Required licensed assets are missing."
-            exit 1
-          }
+          python3 web-dev/tools/fetch_assets.py --check
 
-      - name: Install dependencies
-        working-directory: web-dev/desktop
-        run: npm ci
-
-      - name: Build Linux
+      - name: Build Linux AppImage
         run: |
           chmod +x web-dev/desktop/build.sh
           web-dev/desktop/build.sh linux
+
+      - name: Verify output
+        run: |
+          test -s web-dev/desktop/out/Tsukihime-linux-x86_64.AppImage
+          ls -lh web-dev/desktop/out/
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v4
