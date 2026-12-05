@@ -1,5 +1,5 @@
 
-name: TsukiREbuild Linux Build
+name: TsukiREbuild - Linux Build
 
 on:
   workflow_dispatch:
@@ -7,46 +7,83 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tsukirebuild-linux
+  cancel-in-progress: false
+
 jobs:
   build:
+    name: Build Linux x86_64
     runs-on: ubuntu-24.04
     timeout-minutes: 360
 
     steps:
-      - name: Checkout
+      # 1. Checkout source
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # 3. Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Check available disk
-        run: df -h /
+      # 4. Check disk space
+      - name: Check Disk Space
+        run: |
+          echo "Available disk space:"
+          df -h /
 
-      - name: Verify assets
+      # 5. Fetch assets
+      - name: Fetch Game Assets
+        run: |
+          python3 web-dev/tools/fetch_assets.py --jobs 8
+
+      # 6. Verify assets
+      - name: Verify Game Assets
         run: |
           python3 web-dev/tools/fetch_assets.py --check
 
+      # 7. Build Linux
       - name: Build Linux AppImage
         run: |
           chmod +x web-dev/desktop/build.sh
           web-dev/desktop/build.sh linux
 
-      - name: Verify output
+      # 8. Verify output
+      - name: Verify Build Output
         run: |
-          test -s web-dev/desktop/out/Tsukihime-linux-x86_64.AppImage
-          ls -lh web-dev/desktop/out/
+          echo "Build output:"
+          ls -lah web-dev/desktop/out/
 
-      - name: Upload AppImage
+          test -s web-dev/desktop/out/Tsukihime-linux-x86_64.AppImage
+
+          echo "AppImage successfully generated!"
+
+      # 9. Upload artifact
+      - name: Upload Linux AppImage
         uses: actions/upload-artifact@v4
         with:
           name: Tsukihime-Linux-x86_64
           path: web-dev/desktop/out/Tsukihime-linux-x86_64.AppImage
           if-no-files-found: error
+          compression-level: 0
           retention-days: 7
+
+      # 10. Build summary
+      - name: Build Summary
+        if: success()
+        run: |
+          echo "## Linux Build Successful" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Architecture: x86_64" >> $GITHUB_STEP_SUMMARY
+          echo "- Format: AppImage" >> $GITHUB_STEP_SUMMARY
+          echo "- Output: Tsukihime-linux-x86_64.AppImage" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          ls -lh web-dev/desktop/out/*.AppImage
